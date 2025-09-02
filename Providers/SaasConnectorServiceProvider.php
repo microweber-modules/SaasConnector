@@ -3,6 +3,7 @@
 namespace Modules\SaasConnector\Providers;
 
 use Filament\Facades\Filament;
+use Filament\Navigation\NavigationItem;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\HtmlString;
@@ -57,13 +58,12 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
             //if temklate is bootrap we wil lreriect the user to the setup wirzard
 
 
-
             if (
-                ( str_ends_with($urlPath, 'live-edit') or
-                str_ends_with($urlPath, 'admin'))
+                (str_ends_with($urlPath, 'live-edit') or
+                    str_ends_with($urlPath, 'admin'))
                 &&
                 (
-                strtolower($active_template) == 'bootstrap' or ! $active_template
+                    strtolower($active_template) == 'bootstrap' or !$active_template
                 )
 
             ) {
@@ -78,7 +78,6 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
 
 
             }
-
 
 
             $script .= '
@@ -133,6 +132,7 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
 //dd(user_id());
             // Get website info from SaaS server
             $checkWebsite = getSaasWebsiteInfoFromServer();
+            $saasUrl = getWebsiteManagerUrl();
 
             $hasActiveSubscription = false;
             if (isset($checkWebsite['activeSubscription']) && !empty($checkWebsite['activeSubscription'])) {
@@ -142,6 +142,61 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
                 define('MW_WHITE_LABEL_HAS_ACTIVE_SUBSCRIPTION', $hasActiveSubscription);
             }
 
+            if (!$hasActiveSubscription) {
+
+
+
+
+
+                $script = '';
+                 $script .= '
+<script>
+    setTimeout(() => {
+        const previewNav = document.querySelector("#preview-nav");
+        if (previewNav) {
+            const link = document.createElement("a");
+            link.href = "'.$saasUrl.'/projects/plans";
+            link.target = "_blank";
+            link.classList.add("inline-flex", "items-center", "px-3", "py-1", "rounded", "mr-2");
+
+            // Discount badge
+            const discount = document.createElement("span");
+            discount.innerText = "50% OFF";
+            discount.classList.add("bg-blue-600", "text-white", "text-xs", "font-bold", "px-2", "py-0.5", "rounded", "mr-1");
+
+            // Action text
+            const text = document.createElement("span");
+            text.innerText = "Upgrade";
+            text.classList.add("text-blue-600", "font-semibold", "text-sm");
+
+            // Append to link
+            link.appendChild(discount);
+            link.appendChild(text);
+
+            previewNav.parentNode.insertBefore(link, previewNav);
+        }
+    }, 500);
+</script>
+';
+
+
+                FilamentView::registerRenderHook(
+                    PanelsRenderHook::BODY_END,
+                    fn() => new HtmlString($script)
+                );
+
+
+
+                Filament::registerNavigationItems([
+                    NavigationItem::make('Upgrade')
+                        ->url($saasUrl . '/projects/plans',shouldOpenInNewTab: true)
+
+                        ->group('Account')
+                        ->sort(2)
+                        ->icon('heroicon-o-megaphone'),
+                ]);
+
+            }
 
 
             // Handle website subscription status and preview mode
@@ -149,7 +204,27 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
 
                 if (mw()->ui->enable_service_links()) {
 
-                    $saasUrl = getWebsiteManagerUrl();
+
+                    if (!$hasActiveSubscription) {
+
+
+                        \MicroweberPackages\LiveEdit\Facades\LiveEditManager::getMenuInstance('top_right_menu')
+                            ->addChild('Upgrade', [
+                                'attributes' => [
+                                    'id' => 'js-live-edit-my-billing-link',
+                                    'href' => $saasUrl . '/projects/plans',
+                                    'target' => '_blank',
+
+                                    'icon' => '<svg viewBox="0 0 40 32.29">
+                                                                                    <path
+                                                                                        d="M40 3v26c0 .8-.3 1.5-.9 2.1-.6.6-1.3.9-2.1.9H3c-.8 0-1.5-.3-2.1-.9-.6-.6-.9-1.3-.9-2.1V3C0 2.2.3 1.5.9.9 1.5.3 2.2 0 3 0h34c.8 0 1.5.3 2.1.9.6.6.9 1.3.9 2.1zM3 8.45h34V3H3v5.45zm0 6.45V29h34V14.9H3zM3 29V3v26z"/>
+                                                                                </svg>'
+                                ]
+                            ]);
+
+
+                    }
+
 
                     \MicroweberPackages\LiveEdit\Facades\LiveEditManager::getMenuInstance('top_right_menu')
                         ->addChild('My websites', [
