@@ -145,29 +145,26 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
             if (!$hasActiveSubscription) {
 
 
-
-
-
                 $script = '';
-                 $script .= '
+                $script .= '
 <script>
     setTimeout(() => {
         const previewNav = document.querySelector("#preview-nav");
         if (previewNav) {
             const link = document.createElement("a");
-            link.href = "'.$saasUrl.'/projects/plans";
+            link.href = "' . $saasUrl . '/projects/plans";
             link.target = "_blank";
             link.classList.add("inline-flex", "items-center", "px-3", "py-1", "rounded", "mr-2");
 
             // Discount badge
             const discount = document.createElement("span");
             discount.innerText = "50% OFF";
-            discount.classList.add("bg-blue-600", "text-white", "text-xs", "font-bold", "px-2", "py-0.5", "rounded", "mr-1");
+            discount.classList.add("bg-yellow-500", "text-white", "text-xs", "font-bold", "px-2", "py-0.5", "rounded", "mr-1");
 
             // Action text
             const text = document.createElement("span");
             text.innerText = "Upgrade";
-            text.classList.add("text-blue-600", "font-semibold", "text-sm");
+            text.classList.add("text-yellow-500", "font-semibold", "text-sm");
 
             // Append to link
             link.appendChild(discount);
@@ -186,11 +183,9 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
                 );
 
 
-
                 Filament::registerNavigationItems([
                     NavigationItem::make('Upgrade')
-                        ->url($saasUrl . '/projects/plans',shouldOpenInNewTab: true)
-
+                        ->url($saasUrl . '/projects/plans', shouldOpenInNewTab: true)
                         ->group('Account')
                         ->sort(2)
                         ->icon('heroicon-o-megaphone'),
@@ -200,6 +195,7 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
 
 
             // Handle website subscription status and preview mode
+            // if (isset($checkWebsite['success'])) {
             if (isset($checkWebsite['success'])) {
 
                 if (mw()->ui->enable_service_links()) {
