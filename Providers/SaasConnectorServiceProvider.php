@@ -154,12 +154,24 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
             const link = document.createElement("a");
             link.href = "' . $saasUrl . '/projects/plans";
             link.target = "_blank";
-            link.classList.add("inline-flex", "items-center", "px-3", "py-1", "rounded", "mr-2");
+            link.classList.add(
+                "inline-flex",    // base layout so invisible still occupies space
+                "invisible",      // hide on mobile
+                "md:visible",     // show on md+
+                "md:inline-flex", // ensure display on md+
+                "items-center",
+                "px-3", "py-1",
+                "rounded",
+                "mr-2"
+            );
+
+
+
 
             // Discount badge
             const discount = document.createElement("span");
             discount.innerText = "50% OFF";
-            discount.classList.add("bg-yellow-500", "text-white", "text-xs", "font-bold", "px-2", "py-0.5", "rounded", "mr-1");
+            discount.classList.add("bg-yellow-500",  "text-white", "text-xs", "font-bold", "px-2", "py-0.5", "rounded", "mr-1");
 
             // Action text
             const text = document.createElement("span");
