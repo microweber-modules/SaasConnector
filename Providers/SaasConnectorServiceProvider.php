@@ -54,6 +54,7 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
             $active_template = app()->option_manager->get('current_template', 'template');
             $urlPath = url_path();
             $setupWizardUrl = admin_url('setup-wizard');
+            $setup_wizard_completed = app()->option_manager->get('setup_wizard_completed', 'template');
             //if temklate is bootrap we wil lreriect the user to the setup wirzard
 
 
@@ -64,6 +65,8 @@ class SaasConnectorServiceProvider extends BaseModuleServiceProvider
                 (
                     strtolower($active_template) == 'bootstrap' or !$active_template
                 )
+                &&
+                !$setup_wizard_completed
 
             ) {
 
